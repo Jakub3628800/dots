@@ -23,7 +23,8 @@ APT_PACKAGES := \
 	wtype
 
 DOCKER_BUILD_FLAGS ?=
-POMO_MODULE := github.com/Jakub3628800/pomo/cmd/pomo@latest
+POMO_VERSION := v0.1.0
+POMO_MODULE := github.com/Jakub3628800/pomo/cmd/pomo@$(POMO_VERSION)
 
 .PHONY: install packages link clean test test-bootstrap pomo help
 
@@ -33,7 +34,7 @@ packages:
 	@sudo apt-get update
 	@sudo apt-get install --no-install-recommends -y $(APT_PACKAGES)
 
-# Install or update pomo from its repository into ~/.local/bin, where the
+# Install pomo at POMO_VERSION from its repository into ~/.local/bin, where the
 # systemd unit and the waybar module expect it, then restart its daemon.
 # Needs Go and a C compiler: CGO_ENABLED=1 makes a missing compiler fail the
 # build instead of producing a binary without SQLite. A symlink left there by
