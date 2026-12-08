@@ -23,8 +23,6 @@ APT_PACKAGES := \
 	wtype
 
 DOCKER_BUILD_FLAGS ?=
-# A git tag of the pomo repository. Bump it to update pomo, then run
-# make pomo.
 POMO_VERSION := v0.1.0
 POMO_MODULE := github.com/Jakub3628800/pomo/cmd/pomo@$(POMO_VERSION)
 
