@@ -144,5 +144,7 @@ ssh-add ~/.ssh/id_ed25519
   connect a visible saved Wi-Fi profile and disconnect an active one with fzf.
 - [pomo](https://github.com/Jakub3628800/pomo) is a Pomodoro timer daemon
   and CLI, shown in waybar. It lives in its own repository;
-  `make -C desktop pomo` installs it to `~/.local/bin` and enables its
-  systemd user unit (needs Go and a C compiler).
+  `make -C desktop pomo` installs the version pinned by `POMO_VERSION` in
+  [desktop/Makefile](desktop/Makefile) to `~/.local/bin` and enables its
+  systemd user unit (needs Go and a C compiler). To update pomo, tag a release
+  there, bump `POMO_VERSION`, and run the target again.
