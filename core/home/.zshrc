@@ -35,8 +35,19 @@ _source_if_safe "$HOME/.bash_aliases_local"
 _source_if_safe "$HOME/.zshrc_local"
 
 setopt PROMPT_SUBST
-setopt HIST_FIND_NO_DUPS
-setopt share_history
+
+# All shells share one history file. Up and Down show only the commands of this
+# shell. Ctrl+R searches the commands of all shells.
+setopt SHARE_HISTORY EXTENDED_HISTORY
+setopt HIST_IGNORE_DUPS HIST_FIND_NO_DUPS HIST_IGNORE_SPACE HIST_REDUCE_BLANKS
+
+_local_history() {
+  zle set-local-history 1
+  zle ".$WIDGET"
+  zle set-local-history 0
+}
+zle -N up-line-or-history _local_history
+zle -N down-line-or-history _local_history
 
 HISTSIZE=100000
 SAVEHIST=100000
