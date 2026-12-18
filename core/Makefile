@@ -44,12 +44,15 @@ rust-toolchain: apt-packages
 	@rustup update stable --no-self-update
 	@rustup default stable
 
+# uv also declares uvw, which only builds on Windows. Cargo then sees a missing
+# binary and rebuilds uv on each run, so name the binaries that exist here.
 cargo-packages: rust-toolchain
 	@set -e; \
 		if [ -f $$HOME/.cargo/env ]; then . $$HOME/.cargo/env; fi; \
 		for pkg in $(CARGO_PACKAGES); do \
 			echo "Reconciling $$pkg..."; \
-			cargo install "$$pkg" --locked; \
+			case "$$pkg" in uv@*) bins="--bin uv --bin uvx" ;; *) bins="" ;; esac; \
+			cargo install "$$pkg" --locked $$bins; \
 		done
 
 link:
