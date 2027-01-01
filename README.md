@@ -139,7 +139,10 @@ ssh-add ~/.ssh/id_ed25519
   Git worktrees (`wt`); usage details are in the script.
 - [btc](desktop/home/.local/bin/btc) and [btdc](desktop/home/.local/bin/btdc)
   connect and disconnect Bluetooth devices with fzf. `btc` also moves the
-  audio output to the device.
+  audio output to the device. List exact device names in
+  `~/.config/btc/hidden-devices` to hide them from `btc` by default. Put one
+  name on each line. Use `btc -a` to show all paired devices. Use `btc --help`
+  for usage details.
 - [wic](desktop/home/.local/bin/wic) and [widc](desktop/home/.local/bin/widc)
   connect a visible saved Wi-Fi profile and disconnect an active one with fzf.
 - [pomo](https://github.com/Jakub3628800/pomo) is a Pomodoro timer daemon

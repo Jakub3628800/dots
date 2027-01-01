@@ -1,9 +1,50 @@
 #!/usr/bin/env bash
-# Connect a paired Bluetooth device with fzf: btc [query]
+# Connect a paired Bluetooth device with fzf.
 # A query that matches one device selects it without the picker.
 # When the device has an audio output, it becomes the default sink, and
 # playing streams move to it.
 set -euo pipefail
+
+usage() {
+    cat <<'EOF'
+Usage: btc [-a|--all] [query]
+
+Connect a paired Bluetooth device. A query that matches one device selects it.
+
+  -a, --all   Show all paired devices, including hidden devices.
+  -h, --help  Show this help and exit.
+
+To hide devices by default, list their exact names, one per line, in
+${XDG_CONFIG_HOME:-$HOME/.config}/btc/hidden-devices.
+EOF
+}
+
+show_all=false
+while (($#)); do
+    case "$1" in
+    -a | --all) show_all=true ;;
+    -h | --help)
+        usage
+        exit 0
+        ;;
+    --)
+        shift
+        break
+        ;;
+    -*)
+        printf 'Unknown option: %s\n' "$1" >&2
+        usage >&2
+        exit 2
+        ;;
+    *) break ;;
+    esac
+    shift
+done
+
+if (($# > 1)); then
+    usage >&2
+    exit 2
+fi
 
 for dependency in bluetoothctl fzf pactl; do
     if ! command -v "$dependency" >/dev/null 2>&1; then
@@ -16,6 +57,22 @@ devices="$(bluetoothctl devices Paired)"
 if [[ -z "$devices" ]]; then
     printf 'No paired Bluetooth devices found.\n' >&2
     exit 1
+fi
+
+hidden_devices="${XDG_CONFIG_HOME:-$HOME/.config}/btc/hidden-devices"
+if [[ "$show_all" == false && -f "$hidden_devices" ]]; then
+    devices="$(awk '
+        FILENAME != "-" { hidden[$0] = 1; next }
+        {
+            name = $0
+            sub(/^Device [^ ]+ /, "", name)
+            if (!(name in hidden)) print
+        }
+    ' "$hidden_devices" - <<<"$devices")"
+    if [[ -z "$devices" ]]; then
+        printf 'All paired Bluetooth devices are hidden. Run btc -a to show them.\n' >&2
+        exit 1
+    fi
 fi
 
 query_options=()
